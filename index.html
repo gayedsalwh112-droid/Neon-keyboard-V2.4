@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON PC KEYBOARD v2.4 - مدرب الاختصارات</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#050811" />
+  <style>
+    :root {
+      /* 1. الأساسي: أزرق نيون */
+      --neon: #00f3ff;
+      --neon-soft: rgba(0, 243, 255, 0.16);
+      --neon-glow: rgba(0, 243, 255, 0.58);
+      --bg: #060913;
+      --panel: #0b1120;
+      --key-bg: #0f172a;
+      --text: #e2e8f0;
+    }
+
+    /* 2. أحمر نيون */
+    body.theme-red {
+      --neon: #ff2e2e;
+      --neon-soft: rgba(255, 46, 46, 0.18);
+      --neon-glow: rgba(255, 46, 46, 0.65);
+    }
+
+    /* 3. أصفر نيون */
+    body.theme-yellow {
+      --neon: #facc15;
+      --neon-soft: rgba(250, 204, 21, 0.18);
+      --neon-glow: rgba(250, 204, 21, 0.62);
+    }
+
+    /* 4. أخضر نيون */
+    body.theme-green {
+      --neon: #22c55e;
+      --neon-soft: rgba(34, 197, 94, 0.18);
+      --neon-glow: rgba(34, 197, 94, 0.60);
+    }
+
+    /* 5. بنفسجي نيون */
+    body.theme-purple {
+      --neon: #c084fc;
+      --neon-soft: rgba(192, 132, 252, 0.18);
+      --neon-glow: rgba(192, 132, 252, 0.60);
+    }
+
+    /* 6. زهري نيون */
+    body.theme-pink {
+      --neon: #ff2a85;
+      --neon-soft: rgba(255, 42, 133, 0.18);
+      --neon-glow: rgba(255, 42, 133, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 100dvh;
+    }
+
+    /* Splash Screen / الواجهة الرسومية */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #121a30 0%, #050811 75%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 18px 22px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-top {
+      margin-top: 10vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .splash-logo {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 24px var(--neon-glow), inset 0 0 14px var(--neon-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      background: rgba(11, 17, 32, 0.92);
+      animation: pulseGlow 2s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 14px var(--neon-soft); }
+      to { box-shadow: 0 0 28px var(--neon-glow); }
+    }
+
+    .splash-title {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--neon);
+      text-shadow: 0 0 12px var(--neon-glow);
+      direction: ltr;
+      letter-spacing: 1px;
+    }
+
+    .splash-sub {
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 320px;
+      line-height: 1.65;
+    }
+
+    .splash-btn {
+      margin-top: 10px;
+      background: var(--neon);
+      color: #050811;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 32px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--neon-glow);
+      transition: transform 0.1s ease;
+    }
+
+    .splash-btn:active {
+      transform: scale(0.95);
+    }
+
+    .splash-credits {
+      width: 100%;
+      max-width: 360px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .powered-label {
+      font-size: 12px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      direction: ltr;
+    }
+
+    .powered-names {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon);
+      text-shadow: 0 0 8px var(--neon-glow);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1.5px solid var(--neon);
+      border-radius: 14px;
+      box-shadow: 0 0 12px var(--neon-soft), inset 0 0 8px var(--neon-soft);
+      padding: 9px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--neon);
+      text-shadow: 0 0 8px var(--neon-glow);
+      letter-spacing: 0.4px;
+      direction: ltr;
+    }
+
+    .status-badge {
+      border: 1px dashed var(--neon);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .btn {
+      background: var(--key-bg);
+      color: var(--text);
+      border: 1px solid var(--neon);
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+      background: var(--neon);
+      color: #040711;
+    }
+
+    .explain-box {
+      background: rgba(0, 0, 0, 0.45);
+      border-right: 4px solid var(--neon);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .explain-combo {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--neon);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .explain-text {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f8fafc;
+    }
+
+    .editor-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+
+    textarea#editor {
+      width: 100%;
+      min-height: 105px;
+      flex: 1;
+      background: #040711;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-family: "Consolas", "Courier New", monospace;
+      resize: none;
+      outline: none;
+      user-select: text;
+      direction: ltr;
+      text-align: left;
+    }
+
+    textarea#editor:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 8px var(--neon-soft);
+    }
+
+    .keyboard {
+      direction: ltr;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      padding: 7px 5px;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .key {
+      flex: 1;
+      min-width: 0;
+      height: 35px;
+      background: var(--key-bg);
+      color: #f8fafc;
+      border: 1px solid var(--neon);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 1px;
+      box-shadow: 0 0 4px var(--neon-soft);
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+
+    .key.fn-key {
+      height: 29px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .key span.sub {
+      font-size: 8.5px;
+      opacity: 0.7;
+      line-height: 1;
+    }
+
+    .key:active, .key.pressed {
+      transform: scale(0.93);
+      background: var(--neon);
+      color: #040711;
+      box-shadow: 0 0 12px var(--neon-glow);
+    }
+
+    .key.active-mod {
+      background: var(--neon);
+      color: #040711;
+      box-shadow: 0 0 14px var(--neon-glow);
+    }
+
+    .w-12 { flex: 1.25; }
+    .w-15 { flex: 1.55; }
+    .w-18 { flex: 1.85; }
+    .w-space { flex: 4.5; }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 2px 0 4px;
+    }
+
+    .footer-credit span {
+      color: var(--neon);
+      font-weight: 700;
+    }
+
+    /* Exit Overlay for Alt + F4 */
+    #exitOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 16, 0.96);
+      z-index: 2500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+
+    #exitOverlay.show {
+      display: flex;
+    }
+
+    /* Shortcuts Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 1500;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1.5px solid var(--neon);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--neon);
+      font-weight: 800;
+      gap: 8px;
+    }
+
+    .modal-search {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .modal-search input {
+      width: 100%;
+      background: #040711;
+      border: 1px solid var(--neon);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+
+    .modal-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+    }
+
+    .shortcut-item {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shortcut-code {
+      direction: ltr;
+      font-family: monospace;
+      font-weight: 800;
+      color: var(--neon);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الواجهة الرسومية الافتتاحية (Splash Screen) -->
+  <div id="splashScreen">
+    <div class="splash-top">
+      <div class="splash-logo">⌨️⚡</div>
+      <div class="splash-title">NEON PC KEYBOARD v2.4</div>
+      <div class="splash-sub">
+        مدرب اختصارات لوحة المفاتيح التفاعلي لطلاب السنة الأولى — اضغط أي اختصار لتعرف وظيفته فوراً بالعربي وتجربه عملياً.
+      </div>
+      <button type="button" class="splash-btn" id="btnEnterApp">ابدأ التدريب الآن 🚀</button>
+    </div>
+
+    <div class="splash-credits">
+      <div class="powered-label">Powered by</div>
+      <div class="powered-names">Saleh saleh<br>(ادمن الدوري الايطالي)<br>And<br>Remaz Al Ousta</div>
+    </div>
+  </div>
+
+  <!-- شاشة الخروج عند ضغط Alt + F4 -->
+  <div id="exitOverlay">
+    <div style="font-size:44px;">🚪⚡</div>
+    <div style="font-size:19px; font-weight:800; color:var(--neon);">تم تنفيذ أمر الخروج (Alt + F4)</div>
+    <div style="font-size:14px; color:#cbd5e1; max-width:320px; line-height:1.6;">
+      في نظام ويندوز، يقوم <b>Alt + F4</b> بإغلاق البرنامج أو النافذة النشطة فوراً.
+    </div>
+    <button type="button" class="splash-btn" id="btnReopenApp">العودة إلى التطبيق ↩️</button>
+  </div>
+
+  <div class="card top-bar">
+    <div class="header-row">
+      <div class="title">NEON KEYBOARD v2.4 ⚡</div>
+      <div class="status-badge" id="statusBadge">اضغط أي اختصار لمعرفة فائدته</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="btn" id="btnTheme">🎨 لون النيون</button>
+      <button type="button" class="btn" id="btnShortcuts">📖 الاختصارات</button>
+      <button type="button" class="btn" id="btnSample">📝 نص تجريبي</button>
+      <button type="button" class="btn" id="btnClear">🗑️ مسح</button>
+    </div>
+
+    <div class="explain-box" id="explainBox">
+      <div class="explain-combo" id="explainCombo">💡 وضع الشرح التفاعلي جاهز</div>
+      <div class="explain-text" id="explainText">
+        اضغط على <b>Ctrl</b> أو <b>Alt</b> أو <b>Shift</b> ثم أي مفتاح (بما فيها <b>F1</b> إلى <b>F12</b>) لمعرفة فائدته بالعربي وتطبيقه.
+      </div>
+    </div>
+  </div>
+
+  <div class="card editor-wrap">
+    <textarea id="editor" inputmode="none" spellcheck="false" placeholder="اكتب هنا بالكيبورد بالأسفل أو جرّب الاختصارات..."></textarea>
+  </div>
+
+  <div class="card keyboard" id="keyboard">
+    <!-- Row 0: Function Keys F1 - F12 -->
+    <div class="kb-row">
+      <button type="button" class="key fn-key" data-key="Esc">Esc</button>
+      <button type="button" class="key fn-key" data-key="F1">F1</button>
+      <button type="button" class="key fn-key" data-key="F2">F2</button>
+      <button type="button" class="key fn-key" data-key="F3">F3</button>
+      <button type="button" class="key fn-key" data-key="F4">F4</button>
+      <button type="button" class="key fn-key" data-key="F5">F5</button>
+      <button type="button" class="key fn-key" data-key="F6">F6</button>
+      <button type="button" class="key fn-key" data-key="F7">F7</button>
+      <button type="button" class="key fn-key" data-key="F8">F8</button>
+      <button type="button" class="key fn-key" data-key="F9">F9</button>
+      <button type="button" class="key fn-key" data-key="F10">F10</button>
+      <button type="button" class="key fn-key" data-key="F11">F11</button>
+      <button type="button" class="key fn-key" data-key="F12">F12</button>
+    </div>
+
+    <!-- Row 1: Numbers -->
+    <div class="kb-row">
+      <button type="button" class="key" data-key="1" data-shift="!"><span class="sub">!</span>1</button>
+      <button type="button" class="key" data-key="2" data-shift="@"><span class="sub">@</span>2</button>
+      <button type="button" class="key" data-key="3" data-shift="#"><span class="sub">#</span>3</button>
+      <button type="button" class="key" data-key="4" data-shift="$"><span class="sub">$</span>4</button>
+      <button type="button" class="key" data-key="5" data-shift="%"><span class="sub">%</span>5</button>
+      <button type="button" class="key" data-key="6" data-shift="^"><span class="sub">^</span>6</button>
+      <button type="button" class="key" data-key="7" data-shift="&"><span class="sub">&amp;</span>7</button>
+      <button type="button" class="key" data-key="8" data-shift="*"><span class="sub">*</span>8</button>
+      <button type="button" class="key" data-key="9" data-shift="("><span class="sub">(</span>9</button>
+      <button type="button" class="key" data-key="0" data-shift=")"><span class="sub">)</span>0</button>
+      <button type="button" class="key" data-key="-" data-shift="_"><span class="sub">_</span>-</button>
+      <button type="button" class="key" data-key="=" data-shift="+"><span class="sub">+</span>=</button>
+      <button type="button" class="key w-15" data-key="Backspace">⌫</button>
+    </div>
+
+    <!-- Row 2: QWERTY -->
+    <div class="kb-row">
+      <button type="button" class="key w-12" data-key="Tab">Tab</button>
+      <button type="button" class="key" data-key="Q">Q</button>
+      <button type="button" class="key" data-key="W">W</button>
+      <button type="button" class="key" data-key="E">E</button>
+      <button type="button" class="key" data-key="R">R</button>
+      <button type="button" class="key" data-key="T">T</button>
+      <button type="button" class="key" data-key="Y">Y</button>
+      <button type="button" class="key" data-key="U">U</button>
+      <button type="button" class="key" data-key="I">I</button>
+      <button type="button" class="key" data-key="O">O</button>
+      <button type="button" class="key" data-key="P">P</button>
+      <button type="button" class="key" data-key="[" data-shift="{"><span class="sub">{</span>[</button>
+      <button type="button" class="key" data-key="]" data-shift="}"><span class="sub">}</span>]</button>
+      <button type="button" class="key" data-key="\" data-shift="|"><span class="sub">|</span>\</button>
+    </div>
+
+    <!-- Row 3: ASDF -->
+    <div class="kb-row">
+      <button type="button" class="key w-15" data-key="Caps" id="keyCaps">Caps</button>
+      <button type="button" class="key" data-key="A">A</button>
+      <button type="button" class="key" data-key="S">S</button>
+      <button type="button" class="key" data-key="D">D</button>
+      <button type="button" class="key" data-key="F">F</button>
+      <button type="button" class="key" data-key="G">G</button>
+      <button type="button" class="key" data-key="H">H</button>
+      <button type="button" class="key" data-key="J">J</button>
+      <button type="button" class="key" data-key="K">K</button>
+      <button type="button" class="key" data-key="L">L</button>
+      <button type="button" class="key" data-key=";" data-shift=":"><span class="sub">:</span>;</button>
+      <button type="button" class="key" data-key="'" data-shift="&quot;"><span class="sub">"</span>'</button>
+      <button type="button" class="key w-18" data-key="Enter">Enter</button>
+    </div>
+
+    <!-- Row 4: ZXCV -->
+    <div class="kb-row">
+      <button type="button" class="key w-18" data-key="Shift" id="keyShift">⇧ Shift</button>
+      <button type="button" class="key" data-key="Z">Z</button>
+      <button type="button" class="key" data-key="X">X</button>
+      <button type="button" class="key" data-key="C">C</button>
+      <button type="button" class="key" data-key="V">V</button>
+      <button type="button" class="key" data-key="B">B</button>
+      <button type="button" class="key" data-key="N">N</button>
+      <button type="button" class="key" data-key="M">M</button>
+      <button type="button" class="key" data-key="," data-shift="<"><span class="sub">&lt;</span>,</button>
+      <button type="button" class="key" data-key="." data-shift=">"><span class="sub">&gt;</span>.</button>
+      <button type="button" class="key" data-key="/" data-shift="?"><span class="sub">?</span>/</button>
+      <button type="button" class="key" data-key="ArrowUp">▲</button>
+      <button type="button" class="key w-12" data-key="Delete">Del</button>
+    </div>
+
+    <!-- Row 5: Bottom Modifiers -->
+    <div class="kb-row">
+      <button type="button" class="key w-15" data-key="Ctrl" id="keyCtrl">Ctrl</button>
+      <button type="button" class="key w-12" data-key="Win" id="keyWin">⊞</button>
+      <button type="button" class="key w-12" data-key="Alt" id="keyAlt">Alt</button>
+      <button type="button" class="key w-space" data-key=" ">Space</button>
+      <button type="button" class="key" data-key="ArrowLeft">◀</button>
+      <button type="button" class="key" data-key="ArrowDown">▼</button>
+      <button type="button" class="key" data-key="ArrowRight">▶</button>
+    </div>
+  </div>
+
+  <div class="footer-credit">
+    Powered by <span>Saleh saleh (ادمن الدوري الايطالي) And Remaz Al Ousta</span>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <span>📖 دليل اختصارات الكمبيوتر الشامل</span>
+        <button type="button" class="btn" id="btnCloseModal" style="padding:4px 10px;">إغلاق ✕</button>
+      </div>
+      <div class="modal-search">
+        <input type="text" id="searchShortcut" placeholder="ابحث عن اختصار أو وظيفة (مثل: نسخ، F2، حفظ، تشكيل)..." />
+      </div>
+      <div class="modal-body" id="modalList"></div>
+    </div>
+  </div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const explainCombo = document.getElementById('explainCombo');
+    const explainText = document.getElementById('explainText');
+    const statusBadge = document.getElementById('statusBadge');
+    const splashScreen = document.getElementById('splashScreen');
+    const exitOverlay = document.getElementById('exitOverlay');
+
+    // Splash screen controls
+    document.getElementById('btnEnterApp').addEventListener('click', () => {
+      splashScreen.classList.add('hidden');
+      editor.focus();
+    });
+
+    document.getElementById('btnReopenApp').addEventListener('click', () => {
+      exitOverlay.classList.remove('show');
+      editor.focus();
+    });
+
+    const SAMPLE_TEXT = `Welcome to Neon PC Keyboard v2.4!
+Try pressing Ctrl + A to select all text.
+Press Ctrl + C to copy, Ctrl + V to paste, or Ctrl + Z to undo.
+Press Alt + F4 to exit the app!`;
+
+    editor.value = SAMPLE_TEXT;
+
+    let ctrlActive = false;
+    let shiftActive = false;
+    let altActive = false;
+    let winActive = false;
+    let capsActive = false;
+
+    let undoStack = [SAMPLE_TEXT];
+    let redoStack = [];
+    let internalClipboard = '';
+
+    const SHORTCUT_LIST = [
+      // مفاتيح الوظائف F1 - F12
+      { combo: 'F1', desc: 'تعليمات (Help): يفتح قائمة المساعدة والدعم في البرنامج.' },
+      { combo: 'F2', desc: 'تغيير اسم ملف محدد (Rename): أمر مفيد وسريع لإعادة تسمية الملف أو المجلد.' },
+      { combo: 'F3', desc: 'إدخال نص تلقائي / بحث سريع (AutoText / Search).' },
+      { combo: 'F4', desc: 'تكرار آخر عملية قمت بها في المستند.' },
+      { combo: 'F5', desc: 'الانتقال إلى (Go To) / تحديث الصفحة (Refresh).' },
+      { combo: 'F6', desc: 'التنقل بين عناصر النافذة أو شريط العنوان في المتصفح.' },
+      { combo: 'F7', desc: 'تدقيق إملائي ونحوي (Spell Check) للنص.' },
+      { combo: 'F8', desc: 'تعليم منطقة وتوسيع التحديد في المستند.' },
+      { combo: 'F9', desc: 'تدقيق وتحديث الحقول (Update Fields).' },
+      { combo: 'F10', desc: 'تحريك إطار لفتح النوافذ وتفعيل شريط القوائم.' },
+      { combo: 'F11', desc: 'وضع ملء الشاشة (Full Screen) وإخفاء الأشرطة.' },
+      { combo: 'F12', desc: 'حفظ باسم (Save As): حفظ نسخة جديدة من الملف باسم أو مكان مختلف.' },
+
+      // اختصارات Ctrl الأساسية والمتقدمة
+      { combo: 'Ctrl + A', desc: 'تحديد الكل للنص أو الكائنات دفعة واحدة.' },
+      { combo: 'Ctrl + C', desc: 'نسخ النص أو العنصر الذي تم تحديده.' },
+      { combo: 'Ctrl + V', desc: 'لصق النص أو العنصر المنسوخ.' },
+      { combo: 'Ctrl + X', desc: 'قص النص أو العنصر الذي تم تحديده لنقله.' },
+      { combo: 'Ctrl + Z', desc: 'تراجع: يمكنك التراجع عن أي أمر أو تعديل عملته.' },
+      { combo: 'Ctrl + Y', desc: 'تكرار آخر عملية / إعادة ما تراجعت عنه.' },
+      { combo: 'Ctrl + S', desc: 'حفظ العمل الذي قمت به بسرعة.' },
+      { combo: 'Ctrl + P', desc: 'طباعة: يعطي لبرنامج التصفح أو أي برنامج أمر بالطباعة.' },
+      { combo: 'Ctrl + O', desc: 'فتح ملف أو منطقة من أي برنامج.' },
+      { combo: 'Ctrl + N', desc: 'فتح ملف جديد أو نافذة جديدة.' },
+      { combo: 'Ctrl + W', desc: 'إغلاق أي نافذة أو تبويب مفتوح.' },
+      { combo: 'Ctrl + D', desc: 'حفظ الصفحة المعروضة إلى المفضلة (في المتصفح) أو فتح نافذة الخط (في وورد).' },
+      { combo: 'Ctrl + F', desc: 'بحث في البرنامج أو الصفحة عن كلمة محددة.' },
+      { combo: 'Ctrl + H', desc: 'استبدال كلمة أو نص بآخر داخل المستند.' },
+      { combo: 'Ctrl + B', desc: 'خط أسود عريض (Bold) أو ترتيب ملف المفضلة.' },
+      { combo: 'Ctrl + I', desc: 'خط مائل (Italic) للنص المحدد.' },
+      { combo: 'Ctrl + U', desc: 'وضع سطر تحت النص (Underline).' },
+      { combo: 'Ctrl + L', desc: 'بداية النص من الجانب الأيسر (محاذاة لليسار).' },
+      { combo: 'Ctrl + Q', desc: 'بداية النص من الجانب الأيمن / إزالة تنسيق الفقرة.' },
+      { combo: 'Ctrl + E', desc: 'توسيط النص في منتصف الصفحة.' },
+      { combo: 'Ctrl + J', desc: 'تسوية وضبط النص من الجانبين (Justify).' },
+      { combo: 'Ctrl + M', desc: 'تغيير المقاس الأعلى للفقرة (زيادة المسافة البادئة).' },
+      { combo: 'Ctrl + K', desc: 'تنسيق المستند / إدراج ارتباط تشعبي.' },
+      { combo: 'Ctrl + G', desc: 'الانتقال إلى صفحة أو سطر محدد.' },
+      { combo: 'Ctrl + 1', desc: 'جعل تباعد الأسطر مسافة مفردة.' },
+      { combo: 'Ctrl + 2', desc: 'جعل تباعد الأسطر مسافة مزدوجة.' },
+      { combo: 'Ctrl + 5', desc: 'جعل تباعد الأسطر مسافة سطر ونصف.' },
+      { combo: 'Ctrl + =', desc: 'تكبير وتصغير درجة واحدة (منخفض/مرتفع).' },
+      { combo: 'Ctrl + ]', desc: 'تكبير حجم النص (أو Ctrl + د بالعربية).' },
+      { combo: 'Ctrl + [', desc: 'تصغير حجم النص (أو Ctrl + ج بالعربية).' },
+      { combo: 'Ctrl + Enter', desc: 'ابتداء صفحة جديدة (فاصل صفحات).' },
+      { combo: 'Ctrl + Esc', desc: 'فتح قائمة المهام / قائمة ابدأ.' },
+      { combo: 'Ctrl + Home', desc: 'الانتقال إلى أول المستند فوراً.' },
+      { combo: 'Ctrl + End', desc: 'الانتقال إلى آخر ونهاية الملف فوراً.' },
+
+      // اختصارات Ctrl مع مفاتيح الوظائف F1-F12
+      { combo: 'Ctrl + F2', desc: 'معاينة الصفحة قبل الطباعة.' },
+      { combo: 'Ctrl + F4', desc: 'خروج وإغلاق الملف الحالي داخل البرنامج.' },
+      { combo: 'Ctrl + F5', desc: 'تصغير نافذة الملف أو تحديث إجباري.' },
+      { combo: 'Ctrl + F6', desc: 'الانتقال من ملف مفتوح إلى ملف آخر.' },
+      { combo: 'Ctrl + F9', desc: 'فتح قوسين جاهزين للحقول { }.' },
+
+      // اختصارات Alt
+      { combo: 'Alt + F4', desc: 'أمر مفيد يقوم بإغلاق النوافذ والبرامج فوراً (يخرج من الموقع).' },
+      { combo: 'Alt + Tab', desc: 'التنقل بين النوافذ المفتوحة واختيار النافذة المطلوبة.' },
+      { combo: 'Alt + Esc', desc: 'التنقل من نافذة إلى نافذة حسب ترتيب فتحها.' },
+      { combo: 'Alt + Enter', desc: 'تكرار آخر عملية أو عرض خصائص العنصر.' },
+      { combo: 'Alt + Shift', desc: 'تحويل لغة الكتابة بين العربية والإنجليزية (يمين للعربي / يسار للإنجليزي).' },
+      { combo: 'Alt + S', desc: 'فتح قائمة تنسيق.' },
+      { combo: 'Alt + J', desc: 'فتح قائمة تعليمات.' },
+      { combo: 'Alt + [', desc: 'فتح قائمة جدول.' },
+      { combo: 'Alt + ]', desc: 'فتح قائمة أدوات.' },
+      { combo: 'Alt + U', desc: 'فتح قائمة عرض.' },
+      { combo: 'Alt + P', desc: 'فتح قائمة تحرير.' },
+      { combo: 'Alt + L', desc: 'فتح قائمة ملف.' },
+      { combo: 'Alt + \'', desc: 'فتح قائمة إطار.' },
+      { combo: 'Alt + Q', desc: 'تعديل مسطرة المستند.' },
+
+      // اختصارات Ctrl + Shift و Ctrl + Alt
+      { combo: 'Ctrl + Shift', desc: 'تحويل اتجاه الكتابة والمؤشر (يمين للعربية / يسار للإنجليزية).' },
+      { combo: 'Ctrl + Shift + P', desc: 'تغيير حجم الخط.' },
+      { combo: 'Ctrl + Shift + S', desc: 'تغيير نمط النص (Style).' },
+      { combo: 'Ctrl + Shift + L', desc: 'وضع نقطة تعداد عند بداية النص.' },
+      { combo: 'Ctrl + Alt + =', desc: 'تخصيص الاختصارات والأوامر.' },
+      { combo: 'Ctrl + Alt + E', desc: 'إدراج حواشي سفلية بترقيم روماني.' },
+      { combo: 'Ctrl + Alt + R', desc: 'وضع علامة التجارية المسجلة ®.' },
+      { combo: 'Ctrl + Alt + T', desc: 'وضع علامة التجارية ™.' },
+      { combo: 'Ctrl + Alt + C', desc: 'وضع علامة حقوق النشر ©.' },
+      { combo: 'Ctrl + Alt + I', desc: 'معاينة الصفحة قبل الطباعة.' },
+      { combo: 'Ctrl + Alt + F1', desc: 'عرض معلومات النظام.' },
+      { combo: 'Ctrl + Alt + F2', desc: 'فتح الدلائل والمجلدات.' },
+
+      // اختصارات Shift (بما فيها التشكيل العربي)
+      { combo: 'Shift + F1', desc: 'عرض معلومات عن نوع التنسيق.' },
+      { combo: 'Shift + F5', desc: 'الرجوع إلى الموضع الذي انتهيت منه عند إغلاق الملف.' },
+      { combo: 'Shift + F7', desc: 'فتح قاموس المرادفات.' },
+      { combo: 'Shift + F10', desc: 'تعداد نقطي ورقمي / قائمة الزر الأيمن.' },
+      { combo: 'Shift + F12', desc: 'حفظ الملف بسرعة.' },
+      { combo: 'Shift + E', desc: 'تشكيل الضمة ( ُ ) في الكتابة العربية.' },
+      { combo: 'Shift + X', desc: 'تشكيل السكون ( ْ ) في الكتابة العربية.' },
+      { combo: 'Shift + Q', desc: 'تشكيل الفتحة ( َ ) في الكتابة العربية.' },
+      { combo: 'Shift + Z', desc: 'المدة ( آ ) في الكتابة العربية.' },
+      { combo: 'Shift + W', desc: 'تنوين فتح ( ً ) في الكتابة العربية.' },
+      { combo: 'Shift + S', desc: 'تنوين كسر ( ٍ ) في الكتابة العربية.' },
+      { combo: 'Shift + R', desc: 'تنوين ضم ( ٌ ) في الكتابة العربية.' },
+      { combo: 'Shift + T', desc: 'كتابة ( لإ ) في الكتابة العربية.' },
+      { combo: 'Shift + G', desc: 'كتابة ( لأ ) في الكتابة العربية.' },
+      { combo: 'Shift + B', desc: 'كتابة ( لآ ) في الكتابة العربية.' },
+      { combo: 'Shift + H', desc: 'كتابة ألف بهمزة فوق ( أ ).' },
+      { combo: 'Shift + Y', desc: 'كتابة ألف بهمزة تحت ( إ ).' },
+      { combo: 'Shift + N', desc: 'كتابة ألف مدة ( آ ).' },
+      { combo: 'Shift + J', desc: 'تمديد الحرف ( ـ ) في الكتابة العربية.' },
+      { combo: 'Shift + U', desc: 'كتابة فاصلة معكوسة ( ، ).' },
+      { combo: 'Shift + V', desc: 'كتابة قوس مفتوح ( ( ).' },
+      { combo: 'Shift + C', desc: 'كتابة قوس مغلق ( ) ).' },
+      { combo: 'Shift + F', desc: 'كتابة قوس مربع ( ] ).' },
+      { combo: 'Shift + D', desc: 'كتابة قوس مربع ( [ ).' },
+
+      // اختصارات Win
+      { combo: 'Win + D', desc: 'إظهار سطح المكتب وتصغير كل النوافذ.' },
+      { combo: 'Win + E', desc: 'فتح مستكشف الملفات (جهاز الكمبيوتر).' },
+      { combo: 'Win + L', desc: 'قفل شاشة الكمبيوتر فوراً.' }
+    ];
+
+    const DOC_MAP = {};
+    SHORTCUT_LIST.forEach(item => {
+      const normalized = item.combo.toUpperCase().replace(/\s+/g, '');
+      DOC_MAP[normalized] = item.desc;
+    });
+
+    const modalList = document.getElementById('modalList');
+    const searchInput = document.getElementById('searchShortcut');
+
+    function renderShortcutsModal(filter = '') {
+      modalList.innerHTML = '';
+      const q = filter.trim().toLowerCase();
+      SHORTCUT_LIST.forEach(item => {
+        if (!q || item.combo.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q)) {
+          const div = document.createElement('div');
+          div.className = 'shortcut-item';
+          div.innerHTML = `<div>${item.desc}</div><div class="shortcut-code">${item.combo}</div>`;
+          modalList.appendChild(div);
+        }
+      });
+    }
+    renderShortcutsModal();
+    searchInput.addEventListener('input', (e) => renderShortcutsModal(e.target.value));
+
+    function setExplanation(comboTitle, description) {
+      explainCombo.textContent = comboTitle;
+      explainText.textContent = description;
+      statusBadge.textContent = comboTitle;
+    }
+
+    function saveHistory() {
+      if (undoStack[undoStack.length - 1] !== editor.value) {
+        undoStack.push(editor.value);
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack = [];
+      }
+    }
+
+    function updateModifierUI() {
+      document.getElementById('keyCtrl').classList.toggle('active-mod', ctrlActive);
+      document.getElementById('keyShift').classList.toggle('active-mod', shiftActive);
+      document.getElementById('keyAlt').classList.toggle('active-mod', altActive);
+      document.getElementById('keyWin').classList.toggle('active-mod', winActive);
+      document.getElementById('keyCaps').classList.toggle('active-mod', capsActive);
+    }
+
+    function clearOneShotModifiers() {
+      ctrlActive = false;
+      shiftActive = false;
+      altActive = false;
+      winActive = false;
+      updateModifierUI();
+    }
+
+    function insertAtCursor(str) {
+      saveHistory();
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const val = editor.value;
+      editor.value = val.slice(0, start) + str + val.slice(end);
+      editor.selectionStart = editor.selectionEnd = start + str.length;
+      saveHistory();
+    }
+
+    function triggerExitSite() {
+      setExplanation('🚪 Alt + F4', 'أمر مفيد يقوم بإغلاق النوافذ والبرامج فوراً (تم الخروج من الموقع).');
+      clearOneShotModifiers();
+      try { window.close(); } catch (e) {}
+      exitOverlay.classList.add('show');
+    }
+
+    function handleKeyPress(key, shiftChar) {
+      editor.focus();
+
+      if (key === 'Ctrl') {
+        if (shiftActive && !ctrlActive && !altActive) {
+          ctrlActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Ctrl + Shift', DOC_MAP['CTRL+SHIFT']);
+          return;
+        }
+        ctrlActive = !ctrlActive;
+        updateModifierUI();
+        if (ctrlActive) {
+          setExplanation('Ctrl (مفعّل الآن)', 'مفتاح التحكم: اضغط الآن على أي حرف أو مفتاح F1-F12 لمعرفة وظيفته.');
+        }
+        return;
+      }
+
+      if (key === 'Shift') {
+        if (ctrlActive && !shiftActive && !altActive) {
+          shiftActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Ctrl + Shift', DOC_MAP['CTRL+SHIFT']);
+          return;
+        }
+        if (altActive && !shiftActive && !ctrlActive) {
+          shiftActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Alt + Shift', DOC_MAP['ALT+SHIFT']);
+          return;
+        }
+        shiftActive = !shiftActive;
+        updateModifierUI();
+        if (shiftActive) {
+          setExplanation('Shift (مفعّل الآن)', 'مفتاح العالي: يُستخدم لكتابة الحروف الكبيرة والتشكيل العربي أو مع مفاتيح F1-F12.');
+        }
+        return;
+      }
+
+      if (key === 'Alt') {
+        if (shiftActive && !altActive && !ctrlActive) {
+          altActive = true;
+          updateModifierUI();
+          setExplanation('⚡ Alt + Shift', DOC_MAP['ALT+SHIFT']);
+          return;
+        }
+        altActive = !altActive;
+        updateModifierUI();
+        if (altActive) {
+          setExplanation('Alt (مفعّل الآن)', 'مفتاح التبديل: جرّب Alt + F4 للخروج من الموقع، أو Alt + Tab للتبديل بين النوافذ.');
+        }
+        return;
+      }
+
+      if (key === 'Win') {
+        winActive = !winActive;
+        updateModifierUI();
+        if (winActive) {
+          setExplanation('Win ⊞ (مفعّل الآن)', 'مفتاح ويندوز: جرّب Win + D لإظهار سطح المكتب أو Win + E لفتح الملفات.');
+        }
+        return;
+      }
+
+      if (key === 'Caps') {
+        capsActive = !capsActive;
+        updateModifierUI();
+        setExplanation('Caps Lock', 'قفل الحروف الكبيرة: يحوّل الكتابة الإنجليزية إلى أحرف كبيرة باستمرار.');
+        return;
+      }
+
+      const upper = key.toUpperCase();
+
+      if (altActive && !ctrlActive && !winActive && upper === 'F4') {
+        triggerExitSite();
+        return;
+      }
+
+      if (/^F([1-9]|1[0-2])$/.test(upper) && !ctrlActive && !altActive && !winActive && !shiftActive) {
+        const doc = DOC_MAP[upper] || `مفتاح الوظيفة ${upper}`;
+        setExplanation(`⚡ ${upper}`, doc);
+        return;
+      }
+
+      const isFnKey = /^F([1-9]|1[0-2])$/.test(upper);
+      if (ctrlActive || altActive || winActive || (shiftActive && (isFnKey || key.startsWith('Arrow') || key === 'Enter'))) {
+        let parts = [];
+        if (ctrlActive) parts.push('CTRL');
+        if (winActive) parts.push('WIN');
+        if (altActive) parts.push('ALT');
+        if (shiftActive) parts.push('SHIFT');
+        parts.push(upper);
+
+        const normKey = parts.join('');
+        const displayCombo = parts.map(p => p.charAt(0) + p.slice(1).toLowerCase()).join(' + ');
+        const doc = DOC_MAP[normKey] || `الاختصار (${displayCombo}): اختصار خاص بالنظام أو برامج تحرير النصوص.`;
+        setExplanation(`⚡ ${displayCombo}`, doc);
+
+        if (ctrlActive && !altActive && !winActive && !shiftActive) {
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          const val = editor.value;
+
+          if (upper === 'A') {
+            editor.setSelectionRange(0, val.length);
+          } else if (upper === 'C') {
+            const selected = val.slice(start, end) || val;
+            internalClipboard = selected;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(selected).catch(() => {});
+            }
+          } else if (upper === 'X') {
+            if (start !== end) {
+              saveHistory();
+              internalClipboard = val.slice(start, end);
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(internalClipboard).catch(() => {});
+              }
+              editor.value = val.slice(0, start) + val.slice(end);
+              editor.setSelectionRange(start, start);
+              saveHistory();
+            }
+          } else if (upper === 'V') {
+            if (internalClipboard) {
+              insertAtCursor(internalClipboard);
+            } else if (navigator.clipboard && navigator.clipboard.readText) {
+              navigator.clipboard.readText().then(txt => {
+                if (txt) insertAtCursor(txt);
+              }).catch(() => {});
+            }
+          } else if (upper === 'Z') {
+            if (undoStack.length > 1) {
+              const current = undoStack.pop();
+              redoStack.push(current);
+              editor.value = undoStack[undoStack.length - 1];
+            }
+          } else if (upper === 'Y') {
+            if (redoStack.length > 0) {
+              const next = redoStack.pop();
+              undoStack.push(next);
+              editor.value = next;
+            }
+          } else if (upper === 'BACKSPACE') {
+            saveHistory();
+            const before = val.slice(0, start).replace(/\S+\s*$/, '');
+            editor.value = before + val.slice(end);
+            editor.setSelectionRange(before.length, before.length);
+            saveHistory();
+          } else if (upper === 'DELETE') {
+            saveHistory();
+            const after = val.slice(end).replace(/^\s*\S+/, '');
+            editor.value = val.slice(0, start) + after;
+            editor.setSelectionRange(start, start);
+            saveHistory();
+          } else if (upper === 'ARROWLEFT') {
+            const before = val.slice(0, start).replace(/\S+\s*$/, '');
+            editor.setSelectionRange(before.length, before.length);
+          } else if (upper === 'ARROWRIGHT') {
+            const match = val.slice(start).match(/^\s*\S+/);
+            const jump = match ? start + match[0].length : val.length;
+            editor.setSelectionRange(jump, jump);
+          }
+        } else if (shiftActive && !ctrlActive && !altActive) {
+          const start = editor.selectionStart;
+          const end = editor.selectionEnd;
+          if (upper === 'ARROWLEFT') {
+            editor.setSelectionRange(Math.max(0, start - 1), end);
+          } else if (upper === 'ARROWRIGHT') {
+            editor.setSelectionRange(start, Math.min(editor.value.length, end + 1));
+          }
+        }
+
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Esc') {
+        setExplanation('Esc', 'مفتاح الهروب (Escape): لإلغاء الأمر الحالي أو إغلاق القوائم.');
+        editor.setSelectionRange(editor.selectionEnd, editor.selectionEnd);
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Tab') {
+        setExplanation('Tab', 'مفتاح الجدولة (Tab): يضيف مسافة بادئة منظمة أو ينقلك بين الحقول.');
+        insertAtCursor('    ');
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Enter') {
+        setExplanation('Enter', 'مفتاح الإدخال (Enter): ينقلك إلى سطر جديد أو يؤكد تنفيذ الأمر.');
+        insertAtCursor('\n');
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Backspace') {
+        setExplanation('Backspace ⌫', 'مفتاح المسح للخلف: يحذف الحرف الذي يسبق المؤشر.');
+        saveHistory();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const val = editor.value;
+        if (start !== end) {
+          editor.value = val.slice(0, start) + val.slice(end);
+          editor.setSelectionRange(start, start);
+        } else if (start > 0) {
+          editor.value = val.slice(0, start - 1) + val.slice(end);
+          editor.setSelectionRange(start - 1, start - 1);
+        }
+        saveHistory();
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'Delete') {
+        setExplanation('Delete (Del)', 'مفتاح الحذف: يحذف الحرف الذي يلي المؤشر.');
+        saveHistory();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        const val = editor.value;
+        if (start !== end) {
+          editor.value = val.slice(0, start) + val.slice(end);
+          editor.setSelectionRange(start, start);
+        } else if (end < val.length) {
+          editor.value = val.slice(0, start) + val.slice(end + 1);
+          editor.setSelectionRange(start, start);
+        }
+        saveHistory();
+        clearOneShotModifiers();
+        return;
+      }
+
+      if (key === 'ArrowLeft') {
+        const pos = Math.max(0, editor.selectionStart - 1);
+        editor.setSelectionRange(pos, pos);
+        setExplanation('◀ السهم الأيسر', 'يحرك مؤشر الكتابة خانة واحدة إلى اليسار.');
+        return;
+      }
+
+      if (key === 'ArrowRight') {
+        const pos = Math.min(editor.value.length, editor.selectionEnd + 1);
+        editor.setSelectionRange(pos, pos);
+        setExplanation('▶ السهم الأيمن', 'يحرك مؤشر الكتابة خانة واحدة إلى اليمين.');
+        return;
+      }
+
+      if (key === 'ArrowUp' || key === 'ArrowDown') {
+        setExplanation(key === 'ArrowUp' ? '▲ السهم العلوي' : '▼ السهم السفلي', 'يُستخدم للتنقل للأعلى والأسفل.');
+        return;
+      }
+
+      if (shiftActive && DOC_MAP['SHIFT+' + upper]) {
+        setExplanation(`⚡ Shift + ${upper}`, DOC_MAP['SHIFT+' + upper]);
+      }
+
+      let outChar = key;
+      if (key.length === 1 && /[A-Z]/.test(key)) {
+        const isUpper = shiftActive !== capsActive;
+        outChar = isUpper ? key.toUpperCase() : key.toLowerCase();
+      } else if (shiftActive && shiftChar) {
+        outChar = shiftChar;
+      }
+
+      insertAtCursor(outChar);
+      if (shiftActive) {
+        shiftActive = false;
+        updateModifierUI();
+      }
+    }
+
+    document.querySelectorAll('.key').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 120);
+        handleKeyPress(btn.dataset.key, btn.dataset.shift);
+      });
+    });
+
+    // الترتيب المطلوب: 1. أزرق -> 2. أحمر -> 3. أصفر -> 4. أخضر -> 5. بنفسجي -> 6. زهري
+    const themes = ['', 'theme-red', 'theme-yellow', 'theme-green', 'theme-purple', 'theme-pink'];
+    const themeNames = [
+      'النيون الأزرق 🔵',
+      'النيون الأحمر 🔴',
+      'النيون الأصفر 🟡',
+      'النيون الأخضر 🟢',
+      'النيون البنفسجي 🟣',
+      'النيون الزهري 🌸'
+    ];
+    let themeIdx = 0;
+
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      themeIdx = (themeIdx + 1) % themes.length;
+      document.body.className = themes[themeIdx];
+      setExplanation('🎨 تغيير لون النيون', `تم التبديل إلى: ${themeNames[themeIdx]}`);
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      saveHistory();
+      editor.value = '';
+      editor.focus();
+      saveHistory();
+      setExplanation('🗑️ مسح المحرر', 'تم مسح جميع النصوص من المحرر بالكامل.');
+    });
+
+    document.getElementById('btnSample').addEventListener('click', () => {
+      saveHistory();
+      editor.value = SAMPLE_TEXT;
+      editor.focus();
+      saveHistory();
+      setExplanation('📝 نص تجريبي', 'تمت استعادة النص التجريبي للتدريب.');
+    });
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    document.getElementById('btnShortcuts').addEventListener('click', () => {
+      modalBackdrop.classList.add('open');
+      searchInput.focus();
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      modalBackdrop.classList.remove('open');
+    });
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
